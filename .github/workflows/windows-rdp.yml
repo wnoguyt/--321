@@ -17,16 +17,6 @@ jobs:
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 1
 
-      - name: Start Pinggy Tunnel and Show RDP Address
+      - name: Start Pinggy Tunnel and Keep Alive
         run: |
-          Start-Job -ScriptBlock {
-            ssh -T -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -R0:localhost:3389 tcp@a.pinggy.io *> C:\pinggy.log
-          }
-          Start-Sleep -Seconds 10
-          Write-Host "================ 复制下方地址连接 ================"
-          Get-Content "C:\pinggy.log"
-          Write-Host "=================================================="
-
-      - name: Keep Alive (6 Hours)
-        run: |
-          Start-Sleep -Seconds 21000
+          ssh -t -t -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -R0:localhost:3389 tcp@a.pinggy.io

@@ -19,12 +19,11 @@ jobs:
 
       - name: Optimize Disk Space and Virtual Memory
         run: |
-          Write-Host "Cleaning up unused SDKs to free disk space..."
+          Write-Host "Cleaning up Android SDK to free ~20GB disk space..."
           Remove-Item -Path "C:\Android" -Recurse -Force -ErrorAction SilentlyContinue
-          Remove-Item -Path "C:\hostedtoolcache" -Recurse -Force -ErrorAction SilentlyContinue
-          Remove-Item -Path "C:\ProgramData\Package Cache\*" -Recurse -Force -ErrorAction SilentlyContinue
           Write-Host "Enabling automatic virtual memory (pagefile)..."
-          wmic computersystem where name="%computername%" set AutomaticManagedPagefile=True
+          $cs = Get-CimInstance -ClassName Win32_ComputerSystem
+          Set-CimInstance -InputObject $cs -Property @{AutomaticManagedPagefile=$true}
 
       - name: Download and Start Cloudflare Tunnel
         env:

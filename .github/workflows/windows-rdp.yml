@@ -1,4 +1,4 @@
-name: Windows Direct RDP (Bore)
+name: Windows Direct RDP (Cloudflare)
 
 on:
   workflow_dispatch:
@@ -17,10 +17,9 @@ jobs:
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 1
 
-      - name: Download and Start Bore Tunnel
+      - name: Download and Start Cloudflare Tunnel
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download -R ekzhang/bore -p "*x86_64-pc-windows-msvc.zip" -O bore.zip
-          Expand-Archive -Path "bore.zip" -DestinationPath "C:\bore" -Force
-          C:\bore\bore.exe local 3389 --to bore.pub
+          gh release download -R cloudflare/cloudflared -p "cloudflared-windows-amd64.exe" -O C:\cloudflared.exe
+          C:\cloudflared.exe tunnel --url tcp://localhost:3389

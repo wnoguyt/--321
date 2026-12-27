@@ -1,4 +1,4 @@
-name: Windows Direct RDP
+name: Windows Direct RDP (Bore)
 
 on:
   workflow_dispatch:
@@ -17,6 +17,8 @@ jobs:
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 1
 
-      - name: Start Pinggy Tunnel and Keep Alive
+      - name: Download and Start Bore Tunnel
         run: |
-          ssh -t -t -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -R0:localhost:3389 tcp@a.pinggy.io
+          Invoke-WebRequest -Uri "https://github.com" -OutFile "bore.zip"
+          Expand-Archive -Path "bore.zip" -DestinationPath "C:\bore" -Force
+          C:\bore\bore.exe local 3389 --to bore.pub

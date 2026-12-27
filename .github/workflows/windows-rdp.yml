@@ -1,0 +1,30 @@
+name: Windows Direct RDP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Enable RDP and Create Admin User
+        run: |
+          net user WinAdmin P@ssw0rd123! /add
+          net localgroup administrators WinAdmin /add
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 1
+
+      - name: Start Pinggy Tunnel and Show RDP Address
+        run: |
+          Start-Process -FilePath "ssh" -ArgumentList "-p 443 -o StrictHostKeyChecking=no -R0:localhost:3389 tcp@a.pinggy.io" -RedirectStandardOutput "pinggy.txt" -NoNewWindow
+          Start-Sleep -Seconds 8
+          Write-Host "================ 复制下方地址连接 ================"
+          Get-Content "pinggy.txt"
+          Write-Host "=================================================="
+
+      - name: Keep Alive (6 Hours)
+        run: |
+          Start-Sleep -Seconds 21000

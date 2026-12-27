@@ -18,9 +18,9 @@ jobs:
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 1
 
       - name: Download and Start Bore Tunnel
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $release = Invoke-RestMethod -Uri "https://github.com"
-          $asset = $release.assets | Where-Object { $_.name -like "*x86_64-pc-windows-msvc.zip" } | Select-Object -First 1
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "bore.zip"
+          gh release download -R ekzhang/bore -p "*x86_64-pc-windows-msvc.zip" -O bore.zip
           Expand-Archive -Path "bore.zip" -DestinationPath "C:\bore" -Force
           C:\bore\bore.exe local 3389 --to bore.pub

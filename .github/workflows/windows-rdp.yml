@@ -17,6 +17,15 @@ jobs:
           Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -name "UserAuthentication" -value 1
 
+      - name: Optimize Disk Space and Virtual Memory
+        run: |
+          Write-Host "Cleaning up unused SDKs to free disk space..."
+          Remove-Item -Path "C:\Android" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Path "C:\hostedtoolcache" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Path "C:\ProgramData\Package Cache\*" -Recurse -Force -ErrorAction SilentlyContinue
+          Write-Host "Enabling automatic virtual memory (pagefile)..."
+          wmic computersystem where name="%computername%" set AutomaticManagedPagefile=True
+
       - name: Download and Start Cloudflare Tunnel
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

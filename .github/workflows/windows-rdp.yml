@@ -1,4 +1,4 @@
-name: Windows Direct RDP (Cloudflare)
+name: Windows Direct RDP (Fixed Domain)
 
 on:
   workflow_dispatch:
@@ -25,9 +25,10 @@ jobs:
           $cs = Get-CimInstance -ClassName Win32_ComputerSystem
           Set-CimInstance -InputObject $cs -Property @{AutomaticManagedPagefile=$true}
 
-      - name: Download and Start Cloudflare Tunnel
+      - name: Download and Start Fixed Cloudflare Tunnel
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TUNNEL_TOKEN: ${{ secrets.CF_TUNNEL_TOKEN }}
         run: |
           gh release download -R cloudflare/cloudflared -p "cloudflared-windows-amd64.exe" -O C:\cloudflared.exe
-          C:\cloudflared.exe tunnel --url tcp://localhost:3389
+          C:\cloudared.exe tunnel run --token $env:TUNNEL_TOKEN

@@ -31,4 +31,4 @@ jobs:
           TUNNEL_TOKEN: ${{ secrets.CF_TUNNEL_TOKEN }}
         run: |
           gh release download -R cloudflare/cloudflared -p "cloudflared-windows-amd64.exe" -O C:\cloudflared.exe
-          C:\cloudared.exe tunnel run --token $env:TUNNEL_TOKEN
+          C:\cloudflared.exe tunnel run --token $env:TUNNEL_TOKEN
